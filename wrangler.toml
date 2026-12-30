@@ -1,0 +1,12 @@
+name = "upz-ybsas"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+# Binding Cloudflare D1 Database
+# Setelah membuat database dengan:
+#   npx wrangler d1 create upz-ybsas-db
+# Ganti database_id di bawah dengan ID yang diberikan Cloudflare.
+[[d1_databases]]
+binding = "DB"
+database_name = "upz-ybsas-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

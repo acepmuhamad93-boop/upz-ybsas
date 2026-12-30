@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="UPZ YBSAS — Unit Pengumpul Zakat Yayasan Bina Sejahtera Alumni Sukahideng. Sistem pencatatan zakat, infak, sedekah, rekap per orang, dan ekspor Excel dengan tampilan modern iOS Glass." />
+  <meta name="theme-color" content="#0b663a" />
+  <title>UPZ YBSAS — Unit Pengumpul Zakat Yayasan Bina Sejahtera Alumni Sukahideng</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo-upz-ybsas.jpg" />
+  <link rel="apple-touch-icon" href="assets/logo-upz-ybsas.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- ExcelJS untuk Ekspor Excel Profesional 4 Sheet -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+</head>
+<body>
+  <!-- Ambient Floating Pastel Glows untuk Efek Refraksi Kaca iOS -->
+  <div class="ambient-bg no-print" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell no-print">
+
+    <!-- ==================== SIDEBAR GLASS LAPTOP (>= 1024px) ==================== -->
+    <aside class="sidebar glass" aria-label="Navigasi Utama">
+      <div class="brand-row">
+        <div class="app-icon-squircle">
+          <img src="assets/logo-upz-ybsas.jpg" alt="Logo UPZ YBSAS" />
+        </div>
+        <div class="brand-meta">
+          <h2 class="brand-title truncate" id="sidebarUpzName">UPZ YBSAS</h2>
+          <p class="brand-sub truncate">BAZNAS &bull; PSAK 109</p>
+        </div>
+      </div>
+
+      <!-- Status Database Cloudflare D1 + Jam -->
+      <div class="sidebar-status">
+        <span style="display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink-secondary);">
+          <span class="status-dot syncing" id="dbStatusDotSide"></span>
+          <span id="dbStatusTextSide">Memeriksa DB...</span>
+        </span>
+        <span class="mono" style="font-weight:700;color:var(--upz-green-dark);" id="liveClockSide">--:--:--</span>
+      </div>
+
+      <!-- 7 Menu Utama -->
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="pemasukan" onclick="switchTab('pemasukan')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-5-5m5 5l5-5"/></svg>
+          <span>Pemasukan</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="pengeluaran" onclick="switchTab('pengeluaran')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-5 5m5-5l5 5"/></svg>
+          <span>Pengeluaran</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="perorang" onclick="switchTab('perorang')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Rekap Orang</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="rekapbulan" onclick="switchTab('rekapbulan')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Rekap &amp; Excel</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="kategori" onclick="switchTab('kategori')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <span>Kategori</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+          <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Pengaturan</span>
+        </button>
+      </nav>
+
+      <!-- Ringkasan Bawah Sidebar -->
+      <div class="sidebar-summary">
+        <div class="sidebar-summary-row">
+          <span style="color:var(--ink-muted);font-weight:600;">Muzakki</span>
+          <span style="font-weight:800;color:var(--ink);" id="sideMuzakkiCount">0 Orang</span>
+        </div>
+        <div class="sidebar-summary-row">
+          <span style="color:var(--ink-muted);font-weight:600;">Saldo ZIS</span>
+          <span class="tabular" style="font-weight:800;color:var(--upz-green-dark);" id="sideSaldoTotal">Rp 0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== AREA KONTEN UTAMA ==================== -->
+    <main class="main-area">
+
+      <!-- TOPBAR GLASS UNTUK TAB SELAIN DASHBOARD -->
+      <header id="subHeader" class="sub-header glass hidden">
+        <div class="sub-header-left">
+          <div class="app-icon-squircle sm">
+            <img src="assets/logo-upz-ybsas.jpg" alt="Icon UPZ YBSAS" />
+          </div>
+          <div style="min-width:0;">
+            <h2 id="pageTitle" class="truncate">Dashboard</h2>
+            <p id="pageSubtitle" class="truncate">Ringkasan dana ZIS UPZ YBSAS</p>
+          </div>
+        </div>
+        <span class="clock-pill mono" id="liveClockTop">--:--:--</span>
+      </header>
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section stack">
+
+        <!-- HERO BANNER BERGAMBAR MASJID -->
+        <div class="hero-banner">
+          <img class="hero-bg-img" src="assets/hero-mosque.jpg" alt="Banner Masjid UPZ YBSAS" />
+          <div class="hero-scrim" aria-hidden="true"></div>
+
+          <div class="hero-content">
+            <!-- Top Row: Icon + Nama Aplikasi + Status DB + Settings -->
+            <div class="hero-top">
+              <div class="hero-brand">
+                <div class="app-icon-squircle lg">
+                  <img src="assets/logo-upz-ybsas.jpg" alt="Logo UPZ YBSAS" />
+                </div>
+                <div style="min-width:0;">
+                  <h1 class="hero-brand-title truncate" id="heroUpzName">UPZ YBSAS</h1>
+                  <p class="hero-brand-sub truncate" id="heroUpzSub">Yayasan Bina Sejahtera Alumni Sukahideng</p>
+                  <p class="hero-brand-tagline">&ldquo;Bersihkan Jiwa, Bahagiakan Sesama&rdquo;</p>
+                </div>
+              </div>
+
+              <div class="hero-top-actions">
+                <span class="hero-pill" id="dbBadgeHero" title="Status Sinkronisasi Database">
+                  <span class="status-dot syncing" id="dbStatusDotHero"></span>
+                  <span id="dbStatusTextHero">Sinkron...</span>
+                </span>
+                <span class="hero-pill mono" id="liveClockHero" style="display:none;">--:--:--</span>
+                <button type="button" class="hero-icon-btn" onclick="switchTab('pengaturan')" title="Pengaturan UPZ" aria-label="Pengaturan UPZ">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Balance & Primary Actions -->
+            <div class="hero-body">
+              <div>
+                <p class="hero-balance-label">Total Saldo Dana ZIS Aktif</p>
+                <p class="hero-balance-value tabular" id="kpiSaldo">Rp 0</p>
+                <div class="hero-balance-meta">
+                  <span class="hero-pill">IDR &bull; ZIS</span>
+                  <span class="hero-pill" style="color:#fef08a;" id="heroSkBadge">PSAK 109 &bull; BAZNAS</span>
+                </div>
+              </div>
+
+              <div class="hero-cta-row">
+                <button type="button" class="btn-hero-glass" onclick="switchTab('pemasukan')">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-5-5m5 5l5-5"/></svg>
+                  <span>Pemasukan</span>
+                </button>
+                <button type="button" class="btn-hero-gold" onclick="switchTab('pengeluaran')">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7m0 0H8m9 0v9"/></svg>
+                  <span>Pengeluaran</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENU CEPAT (6 GLASS ICON PILLS) -->
+        <div class="card glass">
+          <div class="card-header">
+            <h3 class="card-title">Menu Cepat</h3>
+            <span class="badge badge-green" id="quickPeriodBadge">Realtime</span>
+          </div>
+          <div class="quick-grid">
+            <button type="button" class="quick-btn" onclick="switchTab('perorang')">
+              <span class="quick-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+              <span>Rekap Orang</span>
+            </button>
+            <button type="button" class="quick-btn" onclick="switchTab('rekapbulan')">
+              <span class="quick-icon sky">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </span>
+              <span>Rekap Bulan</span>
+            </button>
+            <button type="button" class="quick-btn" onclick="exportMonthlyExcel()">
+              <span class="quick-icon gold">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </span>
+              <span>Ekspor Excel</span>
+            </button>
+            <button type="button" class="quick-btn" onclick="switchTab('kategori')">
+              <span class="quick-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+              </span>
+              <span>Kategori</span>
+            </button>
+            <button type="button" class="quick-btn" onclick="openLatestReceipt()">
+              <span class="quick-icon sky">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              </span>
+              <span>Kwitansi</span>
+            </button>
+            <button type="button" class="quick-btn" onclick="switchTab('pengaturan')">
+              <span class="quick-icon gold">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              </span>
+              <span>Pengaturan</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI RINGKAS -->
+        <div class="kpi-grid">
+          <div class="kpi-card glass">
+            <p class="kpi-label">Total Pemasukan</p>
+            <p class="kpi-value green tabular" id="kpiTotalIn">Rp 0</p>
+            <p class="kpi-foot" id="kpiInMonth">Bulan ini: Rp 0</p>
+          </div>
+          <div class="kpi-card glass">
+            <p class="kpi-label">Total Pengeluaran</p>
+            <p class="kpi-value rose tabular" id="kpiTotalOut">Rp 0</p>
+            <p class="kpi-foot" id="kpiOutMonth">Bulan ini: Rp 0</p>
+          </div>
+          <div class="kpi-card glass">
+            <p class="kpi-label">Muzakki &amp; Transaksi</p>
+            <p class="kpi-value tabular" id="kpiMuzakki">0 Orang</p>
+            <p class="kpi-foot" id="kpiTxCount">0 transaksi tercatat</p>
+          </div>
+          <div class="kpi-card glass highlight">
+            <p class="kpi-label" style="color:var(--upz-green-dark);">Batas Hak Amil (12,5%)</p>
+            <p class="kpi-value green tabular" id="kpiHakAmil">Rp 0</p>
+            <p class="kpi-foot" id="kpiTotalZakatInfo">Dari Zakat: Rp 0</p>
+          </div>
+        </div>
+
+        <!-- GRAFIK ARUS KAS (GAYA FROSTED GLASS) -->
+        <div class="card glass">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Tren Arus Kas Bulanan</h3>
+              <p class="card-sub">Perbandingan pemasukan &amp; penyaluran 6 bulan terakhir</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-green">&bull; Masuk</span>
+              <span class="badge badge-rose">&bull; Keluar</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="cashflowChart"></div>
+        </div>
+
+        <!-- PROGRESS BAR KATEGORI -->
+        <div class="stack" style="gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px;">
+            <h3 class="card-title" style="font-size:15.5px;">Progress Bar Kategori</h3>
+            <button type="button" class="link-btn" onclick="switchTab('kategori')">Kelola &rarr;</button>
+          </div>
+          <div class="grid-2" id="dashCategoryCards"></div>
+        </div>
+
+        <!-- MUTASI TERBARU -->
+        <div class="grid-2">
+          <div class="card-flush glass">
+            <div class="card-header-bar">
+              <h3>Pemasukan Terbaru</h3>
+              <button type="button" class="link-btn" onclick="switchTab('pemasukan')">Semua &rarr;</button>
+            </div>
+            <div class="list-divide" id="dashRecentIn"></div>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="card-header-bar">
+              <h3>Pengeluaran Terbaru</h3>
+              <button type="button" class="link-btn rose" onclick="switchTab('pengeluaran')">Semua &rarr;</button>
+            </div>
+            <div class="list-divide" id="dashRecentOut"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PEMASUKAN ==================== -->
+      <section id="tab-pemasukan" class="tab-section hidden">
+        <div class="grid-crud">
+          <div class="card-flush glass">
+            <div class="card-header-bar green">
+              <div>
+                <h3 id="formInTitle">Input Pemasukan</h3>
+                <p>Catat setoran Zakat, Infak &amp; Sedekah</p>
+              </div>
+              <span class="badge" style="background:#facc15;color:#0b3b24;">ZIS IN</span>
+            </div>
+            <form id="formPemasukan" class="form-body">
+              <input type="hidden" id="inEditId" value="" />
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="inNoBukti">No. Bukti</label>
+                  <input class="input mono" type="text" id="inNoBukti" required />
+                </div>
+                <div>
+                  <label class="field-label" for="inTanggal">Tanggal</label>
+                  <input class="input" type="date" id="inTanggal" required />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="inNama">Nama Muzakki / Donatur *</label>
+                <input class="input" type="text" id="inNama" list="muzakkiDatalist" required placeholder="Contoh: H. Ahmad Fauzi" oninput="autoFillAlamatMuzakki()" />
+                <datalist id="muzakkiDatalist"></datalist>
+              </div>
+              <div>
+                <label class="field-label" for="inAlamat">Alamat *</label>
+                <input class="input" type="text" id="inAlamat" required placeholder="Contoh: Jl. Sukahideng No. 12" />
+              </div>
+              <div>
+                <div class="field-label-row">
+                  <label class="field-label" style="margin:0;" for="inKategori">Kategori *</label>
+                  <button type="button" class="link-btn" style="font-size:11px;" onclick="openQuickCatModal('in')">+ Kategori Baru</button>
+                </div>
+                <select class="select" id="inKategori" required></select>
+              </div>
+              <div>
+                <label class="field-label" for="inNominal">Nominal (Rp) *</label>
+                <input class="input nominal tabular" type="number" id="inNominal" min="100" step="100" required placeholder="0" oninput="updateNominalPreview('inNominal', 'inNominalPreview')" />
+                <p id="inNominalPreview" class="tabular" style="margin:5px 0 0;font-size:12px;font-weight:800;color:var(--upz-green-dark);">Rp 0</p>
+                <div class="quick-chips">
+                  <button type="button" class="chip" onclick="setQuickNominal('inNominal','inNominalPreview',50000)">50rb</button>
+                  <button type="button" class="chip" onclick="setQuickNominal('inNominal','inNominalPreview',100000)">100rb</button>
+                  <button type="button" class="chip" onclick="setQuickNominal('inNominal','inNominalPreview',250000)">250rb</button>
+                  <button type="button" class="chip" onclick="setQuickNominal('inNominal','inNominalPreview',500000)">500rb</button>
+                  <button type="button" class="chip" onclick="setQuickNominal('inNominal','inNominalPreview',1000000)">1jt</button>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="inMetode">Metode</label>
+                  <select class="select" id="inMetode">
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer Bank">Transfer Bank</option>
+                    <option value="QRIS UPZ">QRIS UPZ</option>
+                    <option value="Potong Gaji">Potong Gaji</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="inKeterangan">Keterangan</label>
+                  <input class="input" type="text" id="inKeterangan" placeholder="Opsional" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;padding-top:4px;">
+                <button type="submit" id="btnSubmitIn" class="btn btn-gold" style="flex:1;padding:12px 16px;">Simpan Pemasukan</button>
+                <button type="button" id="btnCancelEditIn" onclick="resetFormIn()" class="btn btn-soft hidden">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="table-toolbar">
+              <div>
+                <h3 class="card-title">Daftar Pemasukan Realtime</h3>
+                <p class="card-sub" id="inTableSummary">0 transaksi</p>
+              </div>
+              <div class="toolbar-filters">
+                <input class="input" type="text" id="filterInSearch" oninput="renderInTable()" placeholder="Cari nama / alamat..." />
+                <select class="select" id="filterInCategory" onchange="renderInTable()"></select>
+                <input class="input" type="month" id="filterInMonth" onchange="renderInTable()" />
+                <button type="button" class="btn btn-soft btn-xs" onclick="resetInFilters()">Reset</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Tanggal &amp; Bukti</th>
+                    <th>Muzakki</th>
+                    <th>Kategori</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tablePemasukanBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4" class="text-right">TOTAL PEMASUKAN:</td>
+                    <td class="text-right tabular" id="tablePemasukanTotal">Rp 0</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PENGELUARAN ==================== -->
+      <section id="tab-pengeluaran" class="tab-section hidden">
+        <div class="grid-crud">
+          <div class="card-flush glass">
+            <div class="card-header-bar rose">
+              <div>
+                <h3 id="formOutTitle">Input Pengeluaran</h3>
+                <p>Penyaluran Dana ZIS &amp; 8 Asnaf</p>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.9);color:#881337;">ZIS OUT</span>
+            </div>
+            <form id="formPengeluaran" class="form-body">
+              <input type="hidden" id="outEditId" value="" />
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="outNoBukti">No. Bukti</label>
+                  <input class="input mono rose-focus" type="text" id="outNoBukti" required />
+                </div>
+                <div>
+                  <label class="field-label" for="outTanggal">Tanggal</label>
+                  <input class="input rose-focus" type="date" id="outTanggal" required />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="outNama">Mustahik / Penerima *</label>
+                <input class="input rose-focus" type="text" id="outNama" required placeholder="Contoh: Ibu Siti Aminah" />
+              </div>
+              <div>
+                <label class="field-label" for="outAlamat">Alamat / Lokasi *</label>
+                <input class="input rose-focus" type="text" id="outAlamat" required placeholder="Contoh: Dusun Sukahideng RT 02" />
+              </div>
+              <div>
+                <div class="field-label-row">
+                  <label class="field-label" style="margin:0;" for="outKategori">Kategori *</label>
+                  <button type="button" class="link-btn rose" style="font-size:11px;" onclick="openQuickCatModal('out')">+ Kategori Baru</button>
+                </div>
+                <select class="select rose-focus" id="outKategori" required></select>
+              </div>
+              <div>
+                <label class="field-label" for="outNominal">Nominal (Rp) *</label>
+                <input class="input nominal rose tabular rose-focus" type="number" id="outNominal" min="100" step="100" required placeholder="0" oninput="updateNominalPreview('outNominal', 'outNominalPreview')" />
+                <p id="outNominalPreview" class="tabular" style="margin:5px 0 0;font-size:12px;font-weight:800;color:var(--upz-rose);">Rp 0</p>
+                <div class="quick-chips">
+                  <button type="button" class="chip rose" onclick="setQuickNominal('outNominal','outNominalPreview',100000)">100rb</button>
+                  <button type="button" class="chip rose" onclick="setQuickNominal('outNominal','outNominalPreview',250000)">250rb</button>
+                  <button type="button" class="chip rose" onclick="setQuickNominal('outNominal','outNominalPreview',500000)">500rb</button>
+                  <button type="button" class="chip rose" onclick="setQuickNominal('outNominal','outNominalPreview',1000000)">1jt</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="outKeterangan">Keterangan Program</label>
+                <input class="input rose-focus" type="text" id="outKeterangan" placeholder="Contoh: Paket sembako / Honor guru" />
+              </div>
+              <div style="display:flex;gap:8px;padding-top:4px;">
+                <button type="submit" id="btnSubmitOut" class="btn btn-rose" style="flex:1;padding:12px 16px;">Simpan Pengeluaran</button>
+                <button type="button" id="btnCancelEditOut" onclick="resetFormOut()" class="btn btn-soft hidden">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="table-toolbar">
+              <div>
+                <h3 class="card-title">Daftar Pengeluaran Realtime</h3>
+                <p class="card-sub" id="outTableSummary">0 transaksi</p>
+              </div>
+              <div class="toolbar-filters">
+                <input class="input" type="text" id="filterOutSearch" oninput="renderOutTable()" placeholder="Cari penerima..." />
+                <select class="select" id="filterOutCategory" onchange="renderOutTable()"></select>
+                <input class="input" type="month" id="filterOutMonth" onchange="renderOutTable()" />
+                <button type="button" class="btn btn-soft btn-xs" onclick="resetOutFilters()">Reset</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table rose">
+                <thead>
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Tanggal &amp; Bukti</th>
+                    <th>Mustahik</th>
+                    <th>Kategori &amp; Asnaf</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tablePengeluaranBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4" class="text-right">TOTAL PENGELUARAN:</td>
+                    <td class="text-right tabular" id="tablePengeluaranTotal">Rp 0</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: REKAP PER ORANG ==================== -->
+      <section id="tab-perorang" class="tab-section hidden">
+        <div class="card-flush glass">
+          <div class="card-header-bar green" style="flex-wrap:wrap;">
+            <div>
+              <h3>Rekapan Per Orang (Muzakki / Donatur)</h3>
+              <p>Akumulasi kontribusi per individu secara realtime</p>
+            </div>
+            <div class="toolbar-filters">
+              <input class="input" type="text" id="filterPersonSearch" oninput="renderPerOrang()" placeholder="Cari nama / alamat..." />
+              <input class="input" type="month" id="filterPersonMonth" onchange="renderPerOrang()" />
+              <button type="button" class="btn btn-gold btn-sm" onclick="resetPersonFilters()">Semua Periode</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table neutral">
+              <thead>
+                <tr>
+                  <th class="text-center">No</th>
+                  <th>Nama Muzakki</th>
+                  <th>Alamat</th>
+                  <th class="text-center">Setor</th>
+                  <th>Rincian Kategori</th>
+                  <th class="text-right">Total Kontribusi</th>
+                  <th class="text-center">Riwayat</th>
+                </tr>
+              </thead>
+              <tbody id="tablePerOrangBody"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5" class="text-right">GRAND TOTAL KONTRIBUSI:</td>
+                  <td class="text-right tabular" id="tablePerOrangTotal">Rp 0</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: REKAP BULANAN & EXCEL ==================== -->
+      <section id="tab-rekapbulan" class="tab-section hidden stack">
+        <div class="card glass" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;">
+            <div>
+              <label class="field-label" for="rekapMonthPicker">Pilih Bulan &amp; Tahun Laporan</label>
+              <input class="input" style="font-weight:700;min-width:170px;" type="month" id="rekapMonthPicker" onchange="renderRekapBulanan()" />
+            </div>
+            <button type="button" class="btn btn-soft" onclick="setRekapAllTime()">Semua Bulan</button>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="exportMonthlyExcel()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Ekspor Excel 4 Sheet (.xlsx)</span>
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card glass">
+            <p class="kpi-label">Saldo Awal</p>
+            <p class="kpi-value tabular" id="rekapSaldoAwal">Rp 0</p>
+          </div>
+          <div class="kpi-card glass">
+            <p class="kpi-label" style="color:var(--upz-green);">Total Pemasukan</p>
+            <p class="kpi-value green tabular" id="rekapTotalIn">Rp 0</p>
+          </div>
+          <div class="kpi-card glass">
+            <p class="kpi-label" style="color:var(--upz-rose);">Total Pengeluaran</p>
+            <p class="kpi-value rose tabular" id="rekapTotalOut">Rp 0</p>
+          </div>
+          <div class="kpi-card glass highlight">
+            <p class="kpi-label" style="color:var(--upz-green-dark);">Saldo Akhir</p>
+            <p class="kpi-value green tabular" id="rekapSaldoAkhir">Rp 0</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-flush glass">
+            <div class="card-header-bar green">
+              <h3 style="font-size:12.5px;">REKAP PEMASUKAN PER KATEGORI</h3>
+              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;" id="rekapBadgePeriodIn">-</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table neutral" style="min-width:340px;">
+                <thead>
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Kategori</th>
+                    <th class="text-center">Tx</th>
+                    <th class="text-right">Jumlah (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapInCatBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="text-right">TOTAL:</td>
+                    <td class="text-right tabular" id="rekapInCatTotal">Rp 0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="card-header-bar rose">
+              <h3 style="font-size:12.5px;">REKAP PENGELUARAN PER KATEGORI</h3>
+              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;" id="rekapBadgePeriodOut">-</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table rose" style="min-width:340px;">
+                <thead>
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Kategori</th>
+                    <th class="text-center">Tx</th>
+                    <th class="text-right">Jumlah (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapOutCatBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="text-right">TOTAL:</td>
+                    <td class="text-right tabular" id="rekapOutCatTotal">Rp 0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: KELOLA KATEGORI ==================== -->
+      <section id="tab-kategori" class="tab-section hidden">
+        <div class="grid-2">
+          <div class="card-flush glass">
+            <div class="card-header-bar green">
+              <div>
+                <h3>Kategori Pemasukan (ZIS Masuk)</h3>
+                <p>Zakat, Infak Masjid, Infak Guru, DSKL</p>
+              </div>
+            </div>
+            <form id="formAddCatIn" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(15,23,42,0.06);background:rgba(236,253,245,0.5);">
+              <input class="input" style="flex:1;min-width:140px;" type="text" id="newCatInName" required placeholder="Nama kategori baru..." />
+              <select class="select" style="width:auto;min-width:130px;" id="newCatInGroup">
+                <option value="Dana Zakat">Dana Zakat</option>
+                <option value="Infak Terikat (Muqayyad)">Infak Terikat</option>
+                <option value="Infak Tidak Terikat">Infak Tidak Terikat</option>
+                <option value="DSKL (Fidyah/Kafarat)">DSKL</option>
+              </select>
+              <button type="submit" class="btn btn-gold btn-sm">+ Tambah</button>
+            </form>
+            <div class="list-divide" id="listCatIn"></div>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="card-header-bar rose">
+              <div>
+                <h3>Kategori Pengeluaran (Asnaf)</h3>
+                <p>Berdasarkan 8 Asnaf BAZNAS &amp; Program UPZ</p>
+              </div>
+            </div>
+            <form id="formAddCatOut" style="padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(15,23,42,0.06);background:rgba(255,241,242,0.5);">
+              <input class="input rose-focus" style="flex:1;min-width:140px;" type="text" id="newCatOutName" required placeholder="Nama kategori baru..." />
+              <select class="select rose-focus" style="width:auto;min-width:130px;" id="newCatOutAsnaf">
+                <option value="Fakir & Miskin">Fakir &amp; Miskin</option>
+                <option value="Fisabilillah">Fisabilillah</option>
+                <option value="Amil (Maks 12,5%)">Amil (Maks 12,5%)</option>
+                <option value="Muallaf">Muallaf</option>
+                <option value="Gharimin">Gharimin</option>
+                <option value="Ibnu Sabil">Ibnu Sabil</option>
+                <option value="Riqab">Riqab</option>
+                <option value="Penyaluran Infak Terikat">Infak Terikat</option>
+                <option value="Setoran BAZNAS Induk">BAZNAS Induk</option>
+              </select>
+              <button type="submit" class="btn btn-rose btn-sm">+ Tambah</button>
+            </form>
+            <div class="list-divide" id="listCatOut"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: PENGATURAN & CLOUDFLARE D1 ==================== -->
+      <section id="tab-pengaturan" class="tab-section hidden">
+        <div class="grid-2">
+          <div class="card-flush glass">
+            <div class="card-header-bar green">
+              <div>
+                <h3>Identitas Resmi UPZ YBSAS</h3>
+                <p>Tampil pada hero, kwitansi &amp; kop laporan Excel</p>
+              </div>
+            </div>
+            <form id="formSettings" class="form-body">
+              <div>
+                <label class="field-label" for="setUpzName">Nama Aplikasi / UPZ</label>
+                <input class="input" type="text" id="setUpzName" required />
+              </div>
+              <div>
+                <label class="field-label" for="setSkNumber">Nomor SK / Keterangan Yayasan</label>
+                <input class="input" type="text" id="setSkNumber" />
+              </div>
+              <div>
+                <label class="field-label" for="setAddress">Alamat Lengkap UPZ</label>
+                <input class="input" type="text" id="setAddress" />
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="setKetua">Ketua UPZ</label>
+                  <input class="input" type="text" id="setKetua" />
+                </div>
+                <div>
+                  <label class="field-label" for="setBendahara">Bendahara / Amil</label>
+                  <input class="input" type="text" id="setBendahara" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="setKota">Kota (Tanggal Tanda Tangan)</label>
+                <input class="input" type="text" id="setKota" />
+              </div>
+              <button type="submit" class="btn btn-gold" style="width:100%;padding:12px;">Simpan Identitas UPZ</button>
+            </form>
+          </div>
+
+          <div class="card-flush glass">
+            <div class="card-header-bar slate">
+              <div>
+                <h3>Database Cloudflare D1 &amp; Backup</h3>
+                <p>Sinkronisasi cloud otomatis + cadangan JSON lokal</p>
+              </div>
+            </div>
+            <div class="form-body">
+              <div class="settings-block">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <strong style="font-size:12.5px;color:var(--ink);">Status Database Cloudflare D1</strong>
+                  <span class="badge badge-sky" id="settingsDbBadge">Memeriksa...</span>
+                </div>
+                <p style="margin:0;font-size:11.5px;color:var(--ink-muted);" id="settingsDbDesc">
+                  Saat di-deploy ke Cloudflare Pages dengan binding D1 bernama <code>DB</code>, semua data tersimpan otomatis di database Cloudflare D1.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="syncWithCloudflare(true)">Sinkron Ulang D1</button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="pushLocalToCloudflare()">Unggah Lokal ke D1</button>
+                </div>
+              </div>
+
+              <div class="settings-block">
+                <strong style="font-size:12.5px;color:var(--upz-green-dark);">Backup Data (JSON)</strong>
+                <p style="margin:0;font-size:11.5px;color:var(--ink-muted);">Unduh seluruh transaksi, kategori, dan pengaturan UPZ YBSAS.</p>
+                <div>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="backupDataJSON()">Unduh Backup (.json)</button>
+                </div>
+              </div>
+
+              <div class="settings-block">
+                <strong style="font-size:12.5px;color:#0369a1;">Restore Data (JSON)</strong>
+                <p style="margin:0;font-size:11.5px;color:var(--ink-muted);">Pilih file cadangan <code>.json</code> untuk memulihkan data.</p>
+                <input type="file" id="restoreFileInput" accept=".json" onchange="restoreDataJSON(event)" class="file-input" />
+              </div>
+
+              <div class="settings-block">
+                <strong style="font-size:12.5px;color:var(--upz-rose);">Kelola Transaksi</strong>
+                <p style="margin:0;font-size:11.5px;color:var(--ink-muted);">Kosongkan transaksi untuk mulai dari nol atau muat ulang data contoh.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                  <button type="button" class="btn btn-rose btn-sm" onclick="requestClearAllTransactions()">Kosongkan Transaksi</button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="requestLoadDemoData()">Muat Data Contoh</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== FLOATING iOS GLASS BOTTOM DOCK (HP < 1024px) ==================== -->
+  <div class="mobile-dock-wrap no-print">
+    <nav class="mobile-dock" aria-label="Navigasi HP">
+      <button type="button" class="mob-nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="pemasukan" onclick="switchTab('pemasukan')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-5-5m5 5l5-5"/></svg>
+        <span>Masuk</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="pengeluaran" onclick="switchTab('pengeluaran')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-5 5m5-5l5 5"/></svg>
+        <span>Keluar</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="rekapbulan" onclick="switchTab('rekapbulan')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Rekap</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-tab="more" onclick="openModal('modalMobileMenu')">
+        <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: MENU LAINNYA (HP BOTTOM SHEET) ==================== -->
+  <div id="modalMobileMenu" class="modal-backdrop sheet-mode no-print" onclick="if(event.target===this) closeModal('modalMobileMenu')">
+    <div class="modal-card sheet">
+      <div class="sheet-handle"></div>
+      <div style="padding:10px 18px 6px;display:flex;align-items:center;gap:10px;">
+        <div class="app-icon-squircle sm"><img src="assets/logo-upz-ybsas.jpg" alt="Icon UPZ YBSAS" /></div>
+        <div>
+          <strong style="font-size:14px;color:var(--upz-green-dark);">UPZ YBSAS</strong>
+          <p style="margin:0;font-size:11px;color:var(--ink-muted);">Pilih menu lainnya</p>
+        </div>
+      </div>
+      <div class="modal-body" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-top:10px;">
+        <button type="button" class="quick-btn" onclick="closeModal('modalMobileMenu');switchTab('perorang');">
+          <span class="quick-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+          <span>Rekap Orang</span>
+        </button>
+        <button type="button" class="quick-btn" onclick="closeModal('modalMobileMenu');switchTab('kategori');">
+          <span class="quick-icon sky"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg></span>
+          <span>Kategori</span>
+        </button>
+        <button type="button" class="quick-btn" onclick="closeModal('modalMobileMenu');openLatestReceipt();">
+          <span class="quick-icon gold"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
+          <span>Kwitansi</span>
+        </button>
+        <button type="button" class="quick-btn" onclick="closeModal('modalMobileMenu');switchTab('pengaturan');">
+          <span class="quick-icon"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg></span>
+          <span>Pengaturan</span>
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" style="width:100%;" onclick="closeModal('modalMobileMenu')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH KATEGORI CEPAT ==================== -->
+  <div id="modalQuickCategory" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal('modalQuickCategory')">
+    <div class="modal-card">
+      <div id="quickCatHeader" class="card-header-bar green">
+        <h3 id="quickCatTitle">Tambah Kategori Baru</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalQuickCategory')">&times;</button>
+      </div>
+      <form id="formQuickCategory" class="form-body">
+        <input type="hidden" id="quickCatType" value="in" />
+        <div>
+          <label class="field-label" for="quickCatName">Nama Kategori *</label>
+          <input class="input" type="text" id="quickCatName" required placeholder="Contoh: Infak Pembangunan" />
+        </div>
+        <div>
+          <label class="field-label" for="quickCatGroupSelect" id="quickCatGroupLabel">Kelompok BAZNAS</label>
+          <select class="select" id="quickCatGroupSelect"></select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modalQuickCategory')">Batal</button>
+          <button type="submit" id="quickCatSubmitBtn" class="btn btn-gold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI ==================== -->
+  <div id="modalConfirm" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal('modalConfirm')">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="card-header-bar slate">
+        <h3 id="confirmTitle">Konfirmasi</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalConfirm')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;font-size:13.5px;color:var(--ink-secondary);line-height:1.5;">Apakah Anda yakin?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalConfirm')">Batal</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-rose">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETAIL PER ORANG ==================== -->
+  <div id="modalPersonDetail" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal('modalPersonDetail')">
+    <div class="modal-card wide">
+      <div class="card-header-bar green">
+        <div>
+          <h3 id="modalPersonTitle">Riwayat Muzakki</h3>
+          <p id="modalPersonSub">-</p>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modalPersonDetail')">&times;</button>
+      </div>
+      <div class="modal-body stack" style="gap:14px;">
+        <div class="form-row-2">
+          <div class="settings-block">
+            <span class="kpi-label">JUMLAH SETOR</span>
+            <strong class="tabular" style="font-size:19px;" id="modalPersonCount">0x</strong>
+          </div>
+          <div class="settings-block" style="background:rgba(236,253,245,0.85);">
+            <span class="kpi-label" style="color:var(--upz-green-dark);">TOTAL KONTRIBUSI</span>
+            <strong class="tabular" style="font-size:19px;color:var(--upz-green-dark);" id="modalPersonTotal">Rp 0</strong>
+          </div>
+        </div>
+        <div class="table-scroll" style="border:1px solid rgba(15,23,42,0.08);border-radius:16px;">
+          <table class="data-table neutral" style="min-width:480px;">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>No. Bukti</th>
+                <th>Kategori</th>
+                <th>Metode</th>
+                <th class="text-right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="modalPersonTxBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnExportSinglePerson" class="btn btn-gold">Ekspor Excel</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalPersonDetail')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KWITANSI ==================== -->
+  <div id="modalReceipt" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal('modalReceipt')">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="card-header-bar green">
+        <h3>Bukti Setor Zakat / Infak / Sedekah</h3>
+        <button type="button" class="modal-close" onclick="closeModal('modalReceipt')">&times;</button>
+      </div>
+      <div id="receiptPreviewArea" class="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-gold" onclick="window.print()">Cetak / PDF</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalReceipt')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printReceiptArea" class="print-only"></div>
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
