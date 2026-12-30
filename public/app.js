@@ -1333,6 +1333,68 @@ function requestLoadDemoData() {
   });
 }
 
+// ==================== PWA INSTALL & SERVICE WORKER ====================
+let deferredInstallPrompt = null;
+
+function isStandalonePwa() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+}
+
+function updatePwaInstallUI() {
+  const heroBtn = document.getElementById('btnInstallHero');
+  const settingsBtn = document.getElementById('btnInstallSettings');
+  const badge = document.getElementById('pwaStatusBadge');
+  const desc = document.getElementById('pwaStatusDesc');
+
+  if (isStandalonePwa()) {
+    if (heroBtn) heroBtn.classList.add('hidden');
+    if (settingsBtn) settingsBtn.classList.add('hidden');
+    if (badge) { badge.textContent = 'Sudah Terpasang'; badge.className = 'badge badge-green'; }
+    if (desc) desc.textContent = 'UPZ YBSAS sedang berjalan sebagai aplikasi terpasang (mode standalone).';
+    return;
+  }
+
+  if (deferredInstallPrompt || isIosDevice()) {
+    if (heroBtn) heroBtn.classList.remove('hidden');
+  }
+}
+
+async function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      showToast('UPZ YBSAS berhasil dipasang!');
+      updatePwaInstallUI();
+    }
+    return;
+  }
+  openModal('modalInstallGuide');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updatePwaInstallUI();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  updatePwaInstallUI();
+  showToast('Aplikasi UPZ YBSAS siap digunakan dari layar utama!');
+});
+
+function registerServiceWorker() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+
 // ==================== INITIALIZATION ====================
 window.addEventListener('DOMContentLoaded', () => {
   initLocalData();
@@ -1343,6 +1405,17 @@ window.addEventListener('DOMContentLoaded', () => {
   resetFormOut();
   refreshAllViews();
 
+  // Support PWA shortcut deep-link (?tab=pemasukan, ?tab=pengeluaran, ?tab=rekapbulan)
+  const params = new URLSearchParams(window.location.search);
+  const startTab = params.get('tab');
+  if (startTab && TAB_META[startTab]) {
+    switchTab(startTab);
+  }
+
+  registerServiceWorker();
+  updatePwaInstallUI();
+
   // Attempt live sync with Cloudflare D1 API
   syncWithCloudflare(false);
 });
+

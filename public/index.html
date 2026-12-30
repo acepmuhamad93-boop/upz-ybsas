@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="UPZ YBSAS — Unit Pengumpul Zakat Yayasan Bina Sejahtera Alumni Sukahideng. Sistem pencatatan zakat, infak, sedekah, rekap per orang, dan ekspor Excel dengan tampilan modern iOS Glass." />
   <meta name="theme-color" content="#0b663a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="UPZ YBSAS" />
   <title>UPZ YBSAS — Unit Pengumpul Zakat Yayasan Bina Sejahtera Alumni Sukahideng</title>
-  <link rel="icon" type="image/jpeg" href="assets/logo-upz-ybsas.jpg" />
-  <link rel="apple-touch-icon" href="assets/logo-upz-ybsas.jpg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -136,6 +141,10 @@
                   <span class="status-dot syncing" id="dbStatusDotHero"></span>
                   <span id="dbStatusTextHero">Sinkron...</span>
                 </span>
+                <button type="button" class="hero-pill hidden" id="btnInstallHero" onclick="triggerPwaInstall()" title="Install Aplikasi UPZ YBSAS" style="cursor:pointer;background:rgba(250,204,21,0.92);color:#0b3b24;border-color:rgba(255,255,255,0.7);">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>Install</span>
+                </button>
                 <span class="hero-pill mono" id="liveClockHero" style="display:none;">--:--:--</span>
                 <button type="button" class="hero-icon-btn" onclick="switchTab('pengaturan')" title="Pengaturan UPZ" aria-label="Pengaturan UPZ">
                   <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -736,6 +745,23 @@
                 </div>
               </div>
 
+              <div class="settings-block" id="pwaSettingsBlock">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <strong style="font-size:12.5px;color:var(--upz-green-dark);">Install Aplikasi (PWA)</strong>
+                  <span class="badge badge-green" id="pwaStatusBadge">Siap Dipasang</span>
+                </div>
+                <p style="margin:0;font-size:11.5px;color:var(--ink-muted);" id="pwaStatusDesc">
+                  Pasang <strong>UPZ YBSAS</strong> langsung ke layar utama HP (Android / iPhone) atau laptop agar tampil seperti aplikasi native dan tetap cepat dibuka.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:2px;">
+                  <button type="button" class="btn btn-gold btn-sm" id="btnInstallSettings" onclick="triggerPwaInstall()">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Install Aplikasi</span>
+                  </button>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="openModal('modalInstallGuide')">Panduan iPhone / HP</button>
+                </div>
+              </div>
+
               <div class="settings-block">
                 <strong style="font-size:12.5px;color:var(--upz-green-dark);">Backup Data (JSON)</strong>
                 <p style="margin:0;font-size:11.5px;color:var(--ink-muted);">Unduh seluruh transaksi, kategori, dan pengaturan UPZ YBSAS.</p>
@@ -924,6 +950,42 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-gold" onclick="window.print()">Cetak / PDF</button>
         <button type="button" class="btn btn-soft" onclick="closeModal('modalReceipt')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PANDUAN INSTALL PWA ==================== -->
+  <div id="modalInstallGuide" class="modal-backdrop no-print" onclick="if(event.target===this) closeModal('modalInstallGuide')">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="card-header-bar green">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="app-icon-squircle sm"><img src="assets/icon-192.png" alt="Icon UPZ YBSAS" /></div>
+          <div>
+            <h3>Pasang UPZ YBSAS</h3>
+            <p>Akses cepat seperti aplikasi asli</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('modalInstallGuide')">&times;</button>
+      </div>
+      <div class="modal-body stack" style="gap:12px;font-size:13px;color:var(--ink-secondary);">
+        <div class="settings-block">
+          <strong style="color:var(--upz-green-dark);">iPhone / iPad (Safari)</strong>
+          <ol style="margin:4px 0 0;padding-left:18px;line-height:1.6;">
+            <li>Tekan ikon <strong>Bagikan (Share)</strong> di bagian bawah Safari.</li>
+            <li>Pilih menu <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+            <li>Tekan <strong>Tambah (Add)</strong> — ikon UPZ YBSAS langsung muncul!</li>
+          </ol>
+        </div>
+        <div class="settings-block">
+          <strong style="color:#0369a1;">Android / Laptop (Chrome / Edge)</strong>
+          <ol style="margin:4px 0 0;padding-left:18px;line-height:1.6;">
+            <li>Tekan tombol <strong>Install</strong> di bagian atas aplikasi, atau</li>
+            <li>Buka menu browser (&#8942;) lalu pilih <strong>Install app / Tambahkan ke layar utama</strong>.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-gold" onclick="closeModal('modalInstallGuide')">Mengerti</button>
       </div>
     </div>
   </div>

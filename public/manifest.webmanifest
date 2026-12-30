@@ -1,0 +1,53 @@
+{
+  "name": "UPZ YBSAS — Unit Pengumpul Zakat",
+  "short_name": "UPZ YBSAS",
+  "description": "Unit Pengumpul Zakat Yayasan Bina Sejahtera Alumni Sukahideng. Catat zakat, infak, sedekah, rekap per orang, dan ekspor Excel dengan tampilan iOS Liquid Glass.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef5f4",
+  "theme_color": "#0b663a",
+  "lang": "id",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Input Pemasukan",
+      "short_name": "Masuk",
+      "url": "/?tab=pemasukan",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Input Pengeluaran",
+      "short_name": "Keluar",
+      "url": "/?tab=pengeluaran",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Rekap & Excel",
+      "short_name": "Rekap",
+      "url": "/?tab=rekapbulan",
+      "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
