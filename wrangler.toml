@@ -1,12 +1,15 @@
 name = "upz-ybsas"
 compatibility_date = "2025-01-01"
-pages_build_output_dir = "public"
+main = "src/worker.js"
+
+# Static frontend assets (iOS Glass UI + hero & logo)
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 # Binding Cloudflare D1 Database
-# Setelah membuat database dengan:
-#   npx wrangler d1 create upz-ybsas-db
-# Ganti database_id di bawah dengan ID yang diberikan Cloudflare.
-[[23dfad1c-da7a-4c24-b793-49b8d33385ac]]
+[[d1_databases]]
 binding = "DB"
 database_name = "upz-ybsas-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "23dfad1c-da7a-4c24-b793-49b8d33385ac"

@@ -57,9 +57,8 @@ jobs:
           sed -i "s/REPLACE_WITH_YOUR_D1_DATABASE_ID/$DB_ID/g" wrangler.toml
           npx --yes wrangler d1 execute "$D1_NAME" --remote --file=./schema.sql
 
-      - name: Ensure Pages Project & Deploy
+      - name: Deploy Worker, Assets & D1 Binding
         if: steps.check.outputs.configured == 'true'
         run: |
           set -e
-          npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch=main || true
-          npx --yes wrangler pages deploy public --project-name="$PAGES_PROJECT" --branch=main --commit-dirty=true
+          npx --yes wrangler deploy

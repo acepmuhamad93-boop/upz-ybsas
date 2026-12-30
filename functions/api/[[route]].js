@@ -69,6 +69,24 @@ async function ensureSchema(db) {
 
   await db.prepare(`INSERT OR IGNORE INTO settings (id, upz_name, sk_number, address, ketua, bendahara, kota)
     VALUES (1, 'UPZ YBSAS', 'Yayasan Bina Sejahtera Alumni Sukahideng', 'Komplek Pesantren Sukahideng, Tasikmalaya', 'H. Muhammad Ridwan, S.Ag', 'Ahmad Syafi''i, S.E', 'Tasikmalaya')`).run();
+
+  const catCount = await db.prepare('SELECT COUNT(*) AS cnt FROM categories').first();
+  if (!catCount || Number(catCount.cnt) === 0) {
+    await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_1', 'in', 'Zakat Fitrah', 'Dana Zakat')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_2', 'in', 'Zakat Mal / Penghasilan', 'Dana Zakat')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_3', 'in', 'Infak Masjid', 'Infak Terikat (Muqayyad)')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_4', 'in', 'Infak untuk Guru', 'Infak Terikat (Muqayyad)')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_5', 'in', 'Infak / Sedekah Umum', 'Infak Tidak Terikat')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_in_6', 'in', 'Fidyah / DSKL', 'DSKL (Fidyah/Kafarat)')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_1', 'out', 'Santunan Fakir & Miskin', 'Fakir & Miskin')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_2', 'out', 'Honor / Bantuan Guru Ngaji', 'Fisabilillah')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_3', 'out', 'Operasional & Pemeliharaan Masjid', 'Penyaluran Infak Terikat')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_4', 'out', 'Beasiswa Anak Yatim & Dhuafa', 'Fisabilillah')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_5', 'out', 'Operasional Amil UPZ', 'Amil (Maks 12,5%)')`),
+      db.prepare(`INSERT OR IGNORE INTO categories (id, type, name, meta) VALUES ('cat_out_6', 'out', 'Setoran ke BAZNAS Kab/Kota', 'Setoran BAZNAS Induk')`)
+    ]);
+  }
 }
 
 export async function onRequest(context) {
