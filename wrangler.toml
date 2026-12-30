@@ -6,7 +6,7 @@ pages_build_output_dir = "public"
 # Setelah membuat database dengan:
 #   npx wrangler d1 create upz-ybsas-db
 # Ganti database_id di bawah dengan ID yang diberikan Cloudflare.
-[[d1_databases]]
+[[23dfad1c-da7a-4c24-b793-49b8d33385ac]]
 binding = "DB"
 database_name = "upz-ybsas-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
