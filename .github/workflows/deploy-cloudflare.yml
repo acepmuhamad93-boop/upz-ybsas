@@ -1,4 +1,4 @@
-name: Deploy UPZ YBSAS to Cloudflare Pages
+name: Deploy UPZ YBSAS to Cloudflare Pages & D1
 
 on:
   push:
@@ -9,27 +9,57 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    name: Deploy to Cloudflare Pages & D1
+    name: Auto D1 Database & Cloudflare Pages Deploy
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_NAME: upz-ybsas-db
+      PAGES_PROJECT: upz-ybsas
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Apply D1 Schema (optional when secrets configured)
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check Cloudflare Secrets
+        id: check
         run: |
-          if ! grep -q "REPLACE_WITH_YOUR_D1_DATABASE_ID" wrangler.toml; then
-            npx wrangler d1 execute upz-ybsas-db --remote --file=./schema.sql
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID belum ditambahkan di GitHub Secrets. Melewati deploy otomatis."
           else
-            echo "D1 database_id belum diisi di wrangler.toml — melewati migrasi otomatis."
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to Cloudflare Pages
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
-        uses: cloudflare/wrangler-action@v3
+      - name: Setup Node.js
+        if: steps.check.outputs.configured == 'true'
+        uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy public --project-name=upz-ybsas
+          node-version: 22
+
+      - name: Ensure D1 Database Exists & Apply Schema
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          set -e
+          DB_ID=$(npx --yes wrangler d1 list --json | node -e "
+            const list = JSON.parse(require('fs').readFileSync(0,'utf8'));
+            const hit = list.find(d => d.name === process.env.D1_NAME);
+            if (hit && hit.uuid) process.stdout.write(hit.uuid);
+          ")
+          if [ -z "$DB_ID" ]; then
+            echo "Membuat database D1 baru: $D1_NAME ..."
+            npx --yes wrangler d1 create "$D1_NAME"
+            DB_ID=$(npx --yes wrangler d1 list --json | node -e "
+              const list = JSON.parse(require('fs').readFileSync(0,'utf8'));
+              const hit = list.find(d => d.name === process.env.D1_NAME);
+              if (hit && hit.uuid) process.stdout.write(hit.uuid);
+            ")
+          fi
+          echo "D1 Database ID: $DB_ID"
+          sed -i "s/REPLACE_WITH_YOUR_D1_DATABASE_ID/$DB_ID/g" wrangler.toml
+          npx --yes wrangler d1 execute "$D1_NAME" --remote --file=./schema.sql
+
+      - name: Ensure Pages Project & Deploy
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          set -e
+          npx --yes wrangler pages project create "$PAGES_PROJECT" --production-branch=main || true
+          npx --yes wrangler pages deploy public --project-name="$PAGES_PROJECT" --branch=main --commit-dirty=true
